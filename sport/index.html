@@ -1,0 +1,591 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Sport Mehdi v5</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;700;800&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#EEF1F5;--surface:#FFFFFF;--surface2:#F5F7FA;--ink:#172033;--muted:#5B667A;--line:#D5DBE5;
+  --gold:#A8720A;--boxe:#B83232;--salle:#2F5FC4;--actif:#2D7F6E;--repos:#7A8396;
+  --gold-soft:rgba(168,114,10,.12);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#121926;--surface:#1B2436;--surface2:#232E44;--ink:#E9EDF4;--muted:#98A3B8;--line:#2E3A52;
+    --gold:#F2B33D;--boxe:#EE6A6A;--salle:#7EA4FF;--actif:#5CC7B0;--repos:#8C96AA;--gold-soft:rgba(242,179,61,.14);
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#121926;--surface:#1B2436;--surface2:#232E44;--ink:#E9EDF4;--muted:#98A3B8;--line:#2E3A52;
+  --gold:#F2B33D;--boxe:#EE6A6A;--salle:#7EA4FF;--actif:#5CC7B0;--repos:#8C96AA;--gold-soft:rgba(242,179,61,.14);
+}
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*,*::before,*::after{box-sizing:inherit}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.55 Barlow,system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-family:"Barlow Condensed","Arial Narrow",Barlow,sans-serif;line-height:1.05;margin:0}
+a{color:var(--salle)}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.wrap{max-width:760px;margin:0 auto;padding:0 18px 110px}
+header.top{display:flex;justify-content:space-between;align-items:baseline;padding:20px 0 6px}
+header.top .brand{font-family:"Barlow Condensed",sans-serif;font-weight:700;font-size:20px;letter-spacing:.02em}
+header.top .wk{color:var(--muted);font-size:14px}
+nav.tabs{position:fixed;left:0;right:0;bottom:0;background:var(--surface);border-top:1px solid var(--line);display:flex;justify-content:center;padding-bottom:env(safe-area-inset-bottom,0px);z-index:10}
+nav.tabs button{flex:1;max-width:150px;background:none;border:0;padding:12px 4px 14px;font-size:14px;font-weight:600;color:var(--muted);cursor:pointer;border-top:3px solid transparent}
+nav.tabs button[aria-selected="true"]{color:var(--ink);border-top-color:var(--gold)}
+section.tab{display:none}section.tab.on{display:block}
+
+/* Aujourd'hui */
+.hero{padding:26px 0 18px;border-bottom:1px solid var(--line)}
+.hero .date{color:var(--muted);font-size:15px;text-transform:capitalize}
+.hero h1{font-size:clamp(56px,16vw,112px);font-weight:800;letter-spacing:-.01em;margin:6px 0 2px;color:var(--c,var(--ink))}
+.hero .sub{font-family:"Barlow Condensed",sans-serif;font-size:clamp(24px,6vw,34px);font-weight:500}
+.hero .bloc{margin-top:14px;display:inline-block;background:var(--gold-soft);color:var(--gold);padding:6px 12px;border-radius:999px;font-weight:600;font-size:14px}
+.block{margin:22px 0}
+.block h2{font-size:26px;font-weight:700;margin-bottom:10px}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px 18px}
+.exo{display:grid;grid-template-columns:1fr auto;gap:2px 14px;padding:12px 0;border-bottom:1px solid var(--line)}
+.exo:last-child{border-bottom:0}
+.exo .n{font-weight:600}
+.exo .p{font-family:"Barlow Condensed",sans-serif;font-size:20px;font-weight:700;color:var(--gold);white-space:nowrap}
+.exo .note{grid-column:1/-1;color:var(--muted);font-size:14px}
+.exo a{font-size:13px}
+.finisher{margin-top:12px;padding:12px 14px;border-left:4px solid var(--c,var(--gold));background:var(--surface2);border-radius:0 10px 10px 0}
+ol.steps{margin:0;padding-left:20px}ol.steps li{margin:4px 0}
+.muted{color:var(--muted)}
+.small{font-size:14px}
+
+/* Semaine */
+.week{display:grid;gap:8px}
+.day{display:grid;grid-template-columns:62px 1fr;gap:12px;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 14px;cursor:pointer;text-align:left;width:100%}
+.day.today{border-color:var(--gold);box-shadow:inset 4px 0 0 var(--gold)}
+.day .d{font-family:"Barlow Condensed",sans-serif;font-weight:700;font-size:22px;color:var(--muted)}
+.day .t{font-weight:600}
+.day .t span{display:block;font-weight:400;color:var(--muted);font-size:14px}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--c);margin-right:8px;vertical-align:1px}
+.weeknav{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.weeknav button,.btn{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:9px 14px;cursor:pointer;font-weight:600}
+.btn.main{background:var(--gold);border-color:var(--gold);color:#1a1405}
+
+/* Programme */
+.timeline{display:grid;gap:10px}
+.phase{display:grid;grid-template-columns:44px 1fr;gap:12px;align-items:start}
+.phase .num{font-family:"Barlow Condensed",sans-serif;font-size:38px;font-weight:800;color:var(--gold);line-height:1}
+.phase.cur .num{color:var(--ink)}
+.phase h3{font-size:22px}
+.phase p{margin:4px 0 0;color:var(--muted);font-size:15px}
+details{background:var(--surface);border:1px solid var(--line);border-radius:12px;margin:8px 0}
+details summary{cursor:pointer;padding:14px 16px;font-weight:600;list-style:none}
+details summary::-webkit-details-marker{display:none}
+details summary::after{content:"+";float:right;color:var(--muted)}
+details[open] summary::after{content:"–"}
+details .in{padding:0 16px 14px}
+ul.principes{margin:0;padding-left:18px}ul.principes li{margin:8px 0}
+
+/* Suivi */
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
+label.f{display:grid;gap:4px;font-size:14px;color:var(--muted)}
+label.f input,label.f select,label.f textarea{background:var(--surface2);border:1px solid var(--line);border-radius:9px;padding:9px 10px;width:100%}
+.log-exo{display:grid;grid-template-columns:1fr 84px 84px;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.log-exo input{background:var(--surface2);border:1px solid var(--line);border-radius:8px;padding:8px;width:100%}
+.log-exo .n{font-size:15px}
+.log-head{font-size:13px;color:var(--muted)}
+.chart-box{overflow-x:auto}
+svg text{fill:var(--muted);font-size:11px;font-family:Barlow,sans-serif}
+.toast{position:fixed;left:50%;bottom:calc(80px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-weight:600;opacity:0;transition:opacity .25s;pointer-events:none;z-index:20}
+.toast.on{opacity:1}
+
+/* Nutrition */
+.macros{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;text-align:center}
+.macros div{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 4px}
+.macros b{display:block;font-family:"Barlow Condensed",sans-serif;font-size:30px}
+.macros span{color:var(--muted);font-size:13px}
+table{width:100%;border-collapse:collapse}
+td{padding:9px 0;border-bottom:1px solid var(--line);vertical-align:top}
+td:first-child{font-weight:600;width:34%;padding-right:10px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#18181b">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+</head>
+<body>
+<div class="wrap">
+  <header class="top"><span class="brand">Sport Mehdi</span><span class="wk" id="wkLabel"></span></header>
+
+  <section class="tab on" id="t-auj"></section>
+
+  <section class="tab" id="t-sem">
+    <div class="block">
+      <div class="weeknav"><button id="prevW" aria-label="Semaine précédente">‹</button><h2 id="semTitle" style="margin:0"></h2><button id="nextW" aria-label="Semaine suivante">›</button></div>
+      <div class="week" id="weekList"></div>
+      <div id="dayDetail"></div>
+    </div>
+  </section>
+
+  <section class="tab" id="t-prog"></section>
+  <section class="tab" id="t-suivi"></section>
+  <section class="tab" id="t-nutri"></section>
+</div>
+
+<nav class="tabs" role="tablist">
+  <button role="tab" aria-selected="true" data-t="auj">Aujourd'hui</button>
+  <button role="tab" aria-selected="false" data-t="sem">Semaine</button>
+  <button role="tab" aria-selected="false" data-t="prog">Programme</button>
+  <button role="tab" aria-selected="false" data-t="suivi">Suivi</button>
+  <button role="tab" aria-selected="false" data-t="nutri">Nutrition</button>
+</nav>
+<div class="toast" id="toast"></div>
+
+<script>
+/* ---------- Données du programme ---------- */
+const DEFAULT_START = new Date(2026, 11, 14); // lundi 14 décembre 2026
+let START = DEFAULT_START;
+const DAY = 864e5;
+const JOURS = ["Lundi","Mardi","Mercredi","Jeudi","Vendredi","Samedi","Dimanche"];
+
+const BLOCS = [
+  {nom:"Reprise", sem:"S1 à S4", r:[1,4], reserve:"3 reps en réserve",
+   txt:"On réinstalle la technique, on teste tes charges la première semaine et on laisse les tendons s'adapter. Boxe axée garde et technique."},
+  {nom:"Développement", sem:"S5 à S8", r:[5,8], reserve:"2 reps en réserve",
+   txt:"Plus de séries sur les exercices principaux, fractionné allongé. Une 3e séance de boxe devient possible le samedi si la récupération suit."},
+  {nom:"Intensification", sem:"S9 à S11", r:[9,11], reserve:"1 rep en réserve",
+   txt:"Charges plus lourdes, répétitions plus basses, fractionné à récupération courte. C'est là que tu gagnes le plus en force."},
+  {nom:"Décharge", sem:"S12", r:[12,12], reserve:"Léger, facile",
+   txt:"Volume réduit de 40 %. Le corps assimile tout le travail des 11 semaines. Ensuite on relance un nouveau cycle."}
+];
+function blocIdx(w){ if(w<=4) return 0; if(w<=8) return 1; if(w<=11) return 2; return 3; }
+
+const ECHAUFFEMENT = {
+  titre:"Échauffement salle (17 min)",
+  etapes:[
+    "Rameur 7 min à 60–70 % d'effort",
+    "Rotations externes à l'élastique, 2 × 15 par bras",
+    "Rotations internes à l'élastique, 2 × 15 par bras",
+    "Tirage visage léger à la corde, 2 × 15",
+    "Y-T-W allongé sur banc incliné, 2 × 8",
+    "Pompes scapulaires, 2 × 12"
+  ]
+};
+
+const S = {
+  A:{titre:"Salle A", sub:"Bas du corps et corps", type:"salle", exos:[
+    {n:"Squat (goblet en S1–S2, puis barre)", p:["3 × 10","4 × 8","4 × 6","2 × 8"]},
+    {n:"Soulevé de terre roumain", p:["3 × 10","4 × 8","4 × 6","2 × 8"]},
+    {n:"Fentes marchées haltères", p:["3 × 10/jambe","3 × 10/jambe","3 × 8/jambe","2 × 8/jambe"]},
+    {n:"Hip thrust (pont fessier lesté)", p:["3 × 12","3 × 10","4 × 8","2 × 10"]},
+    {n:"Mollets debout", p:["3 × 15","4 × 12","4 × 12","2 × 12"]},
+    {n:"Gainage planche", p:["3 × 30 s","3 × 45 s","3 × 60 s","2 × 30 s"]},
+    {n:"Anti-rotation à la poulie (Pallof)", p:["3 × 10/côté","3 × 12/côté","3 × 12/côté","2 × 10/côté"]}
+  ], fin:["Cardio léger : vélo classique 20 min, FC 115–130","Cardio léger : vélo classique 20 min, FC 115–130","Cardio léger : vélo classique 15 min, FC 115–130","Cardio léger : vélo 15 min"]},
+  B:{titre:"Salle B", sub:"Haut du corps et épaule", type:"salle", exos:[
+    {n:"Développé couché haltères, prise neutre", p:["3 × 10","4 × 8","4 × 6","2 × 8"], note:"Descente contrôlée, coudes à 45°, amplitude sans douleur."},
+    {n:"Rowing assis à la poulie", p:["3 × 10","4 × 8","4 × 6","2 × 8"]},
+    {n:"Tirage vertical prise neutre", p:["3 × 10","3 × 10","4 × 8","2 × 10"]},
+    {n:"Développé landmine un bras", p:["3 × 10/bras","3 × 10/bras","3 × 8/bras","2 × 8/bras"], note:"Remplace le développé militaire : plus sûr pour ton épaule droite."},
+    {n:"Tirage visage à la corde", p:["3 × 15","3 × 15","3 × 15","2 × 15"]},
+    {n:"Curl marteau + extension triceps poulie (enchaînés)", p:["2 × 12","3 × 12","3 × 10","2 × 10"]}
+  ], fin:["Cardio léger : tapis incliné 20 min, marche rapide","Cardio léger : tapis incliné 20 min","Cardio léger : escalier 15 min, rythme régulier","Cardio léger : tapis 15 min"]},
+  C:{titre:"Salle C", sub:"Corps entier et fractionné", type:"salle", exos:[
+    {n:"Balancé kettlebell", p:["4 × 12","4 × 15","5 × 15","2 × 12"]},
+    {n:"Pompes (ou développé incliné haltères)", p:["3 × 10","3 × 12","4 × 12","2 × 10"]},
+    {n:"Rowing un bras haltère", p:["3 × 10/bras","3 × 10/bras","4 × 8/bras","2 × 10/bras"]},
+    {n:"Montée sur banc haltères", p:["3 × 10/jambe","3 × 10/jambe","3 × 8/jambe","2 × 8/jambe"]},
+    {n:"Marche du fermier", p:["3 × 30 m","4 × 30 m","4 × 40 m","2 × 30 m"]}
+  ], fin:["Fractionné : rameur 6 × (30 s fort / 90 s calme)","Fractionné : rameur ou corde 8 × (30 s fort / 90 s calme)","Fractionné agressif : tapis ou rameur 10 × (30 s / 60 s)","Cardio léger : rameur 15 min"]},
+  BOXE:{titre:"Boxe", sub:"Séance au club", type:"boxe", cues:[
+    "Priorité garde, technique et placement. Rythme modéré, tu reprends tes repères.",
+    "Plus de rounds au sac, travail de déplacement et enchaînements.",
+    "Intensité haute, rounds enchaînés, travail en opposition si le coach le propose.",
+    "Technique uniquement, pas d'opposition."
+  ]},
+  BOXEAUTO:{titre:"Boxe en autonomie", sub:"Club fermé (vacances scolaires)", type:"boxe"},
+  LUNDI:{titre:"Repos actif", sub:"Cours d'arabe 19h–22h30", type:"actif"},
+  ACTIF:{titre:"Repos actif", sub:"Marche et mobilité", type:"actif"},
+  REPOS:{titre:"Repos", sub:"Récupération complète", type:"repos"}
+};
+const SEMAINE_TYPE = ["LUNDI","BOXE","A","BOXE","B","ACTIF","C"];
+const COL = {salle:"var(--salle)", boxe:"var(--boxe)", actif:"var(--actif)", repos:"var(--repos)"};
+/* Vacances scolaires zone C : club ouvert la 1re semaine des petites vacances, fermé ensuite et tout l'été. */
+const VACS = [{d:"2026-12-19",f:"2027-01-04"},{d:"2027-02-06",f:"2027-02-22"},{d:"2027-04-03",f:"2027-04-19"},{d:"2027-07-03",f:"2027-09-01",ete:true}];
+function clubFerme(d){ const x=iso(d), v=VACS.find(v=>x>=v.d && x<v.f); if(!v) return false; if(v.ete) return true; const [a,b,c]=v.d.split("-").map(Number); return x>=iso(new Date(a,b-1,c+9)); }
+
+/* ---------- Outils ---------- */
+const $ = s => document.querySelector(s);
+function strip(d){ return new Date(d.getFullYear(), d.getMonth(), d.getDate()); }
+function iso(d){ return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); }
+function weekOf(d){ return Math.floor((strip(d)-START)/DAY/7)+1; }
+function dow(d){ return (d.getDay()+6)%7; }
+function cycleWeek(w){ return w<1 ? 0 : ((w-1)%12)+1; }
+function fmtDate(d){ return d.toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long"}); }
+function esc(s){ return String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])); }
+function yt(n){ return "https://www.youtube.com/results?search_query="+encodeURIComponent(n.replace(/\(.*?\)/g,"")+" technique exécution"); }
+function toast(m){ const t=$("#toast"); t.textContent=m; t.classList.add("on"); setTimeout(()=>t.classList.remove("on"),1800); }
+
+const KEY="sportMehdiV5";
+let DB={logs:{}};
+try{ const r=localStorage.getItem(KEY); if(r) DB=JSON.parse(r)||DB; if(!DB.logs) DB.logs={}; }catch(e){}
+if(DB.start){ const [a,b,c]=String(DB.start).split("-").map(Number); if(a&&b&&c) START=new Date(a,b-1,c); }
+function fmtCourt(d){ return d.toLocaleDateString("fr-FR",{day:"numeric",month:"short"}); }
+function blocDates(b){ const d0=new Date(START.getTime()+(b.r[0]-1)*7*DAY), d1=new Date(START.getTime()+(b.r[1]*7-1)*DAY); return fmtCourt(d0)+" → "+fmtCourt(d1); }
+function prochainLundi(){ const d=strip(new Date()); return new Date(d.getTime()+((7-dow(d))%7)*DAY); }
+function save(){ try{ localStorage.setItem(KEY, JSON.stringify(DB)); }catch(e){ toast("Sauvegarde impossible sur ce navigateur"); } }
+
+/* ---------- Rendu d'une séance ---------- */
+function sessionFor(d){
+  const w = weekOf(d), cw = cycleWeek(w);
+  let key = SEMAINE_TYPE[dow(d)];
+  if(key==="BOXE" && clubFerme(d)) key = "BOXEAUTO";
+  return {key, s:S[key], w, cw, b: cw ? blocIdx(cw) : 0};
+}
+function sessionHTML(info){
+  const {s,b,cw} = info;
+  const c = COL[s.type];
+  let h = "";
+  if(s.type==="salle"){
+    h += `<div class="block"><h2>${ECHAUFFEMENT.titre}</h2><div class="panel"><ol class="steps">${ECHAUFFEMENT.etapes.map(e=>`<li>${e}</li>`).join("")}</ol></div></div>`;
+    h += `<div class="block"><h2>Exercices</h2><div class="panel">`;
+    s.exos.forEach(e=>{
+      h += `<div class="exo"><span class="n">${e.n}</span><span class="p">${e.p[b]}</span>
+        ${e.note?`<span class="note">${e.note}</span>`:""}
+        <span class="note"><a href="${yt(e.n)}" target="_blank" rel="noopener">Voir la technique en vidéo</a></span></div>`;
+    });
+    h += `<div class="finisher" style="--c:${c}">${s.fin[b]}</div></div>`;
+    h += `<p class="muted small">Repos entre séries : 2 min sur les deux premiers exercices, 60–90 s sur les autres. Effort : ${BLOCS[b].reserve}. ${cw===1?"Semaine 1 : cherche la charge où les dernières reps sont dures mais propres, et note-la dans Suivi.":""}</p></div>`;
+  } else if(info.key==="BOXEAUTO"){
+    const r = ["4","5","6","3"][b];
+    h += `<div class="block"><h2>Séance à la salle (50 à 60 min)</h2><div class="panel"><ol class="steps">
+      <li>Échauffement 10 min : corde à sauter 3 × 1 min, puis rotations externes à l'élastique 2 × 15 et pompes scapulaires 2 × 12</li>
+      <li>Shadow-boxing : ${r} rounds de 3 min, 1 min de repos. Garde haute, déplacements, enchaînements propres</li>
+      <li>Sac de frappe si la salle en a un : ${r} rounds de 3 min, 1 min de repos. Sinon, fais des rounds de shadow à la place</li>
+      <li>Corde à sauter : 3 rounds de 2 min, 1 min de repos</li>
+      <li>Gainage : 3 × 30 à 45 s</li></ol>
+      <p class="muted small" style="margin-bottom:0">Le club est fermé pendant cette partie des vacances scolaires. Pas d'haltères dans les mains en shadow : c'est risqué pour ton épaule droite.</p></div></div>`;
+  } else if(s.type==="boxe"){
+    h += `<div class="block"><h2>Objectif du bloc</h2><div class="panel"><p style="margin:0">${s.cues[b]}</p></div></div>
+      <div class="block"><h2>Avant et après</h2><div class="panel"><ol class="steps">
+        <li>Arrive 10 min avant : rotations externes élastique 2 × 15, pompes scapulaires 2 × 10</li>
+        <li>Garde ton épaule droite protégée : pas de crochets à pleine puissance si tu sens une gêne</li>
+        <li>Après : 5 min d'étirements pectoraux, épaules, hanches</li>
+        <li>Whey dans les 2 h qui suivent</li></ol></div></div>`;
+  } else if(info.key==="LUNDI"){
+    h += `<div class="block"><div class="panel"><ol class="steps">
+      <li>Marche 30 min le midi, rythme où tu peux parler</li>
+      <li>Mobilité 10 min avant de partir au cours : hanches, colonne, épaules</li>
+      <li>Dîner vers 18h15, avant le cours</li></ol>
+      <p class="muted small" style="margin-bottom:0">Pas de salle aujourd'hui : c'est ton jour de récupération avant la boxe de mardi.</p></div></div>`;
+  } else if(s.type==="actif"){
+    h += `<div class="block"><div class="panel"><ol class="steps">
+      <li>Marche 30 à 45 min, rythme où tu peux parler</li>
+      <li>Mobilité 10 min : hanches, chevilles, colonne, épaules</li></ol>
+      ${b>=1 && b<=2 ? `<p class="muted small" style="margin-bottom:0">Option du bloc ${BLOCS[b].nom.toLowerCase()} : 3e séance de boxe à la place si ton club a un créneau le samedi, seulement si tu dors 7 h ou plus et que ton énergie moyenne de la semaine est d'au moins 3/5.</p>`:""}</div></div>`;
+  } else {
+    h += `<div class="block"><div class="panel"><p style="margin:0">Repos complet. Dors, mange tes protéines, prépare tes repas de la semaine.</p></div></div>`;
+  }
+  return h;
+}
+
+/* ---------- Aujourd'hui ---------- */
+function renderToday(){
+  const d = new Date(), info = sessionFor(d);
+  const w = info.w;
+  $("#wkLabel").textContent = w<1 ? `Démarrage ${fmtCourt(START)}` : `Semaine ${info.cw} sur 12`;
+  let head;
+  if(w<1){
+    const lundi = sessionFor(new Date(START.getTime()+2*DAY));
+    head = `<div class="hero" style="--c:var(--gold)"><div class="date">${fmtDate(d)}</div>
+      <h1>J−${Math.ceil((START-strip(d))/DAY)}</h1><div class="sub">Le programme démarre ${fmtDate(START)}</div>
+      <span class="bloc">Première séance de salle ${fmtDate(new Date(START.getTime()+2*DAY))} : ${lundi.s.titre}, ${lundi.s.sub.toLowerCase()}</span></div>
+      <div class="block"><h2>D'ici là</h2><div class="panel"><ol class="steps">
+      <li>Pèse-toi à jeun et note ton poids dans Suivi</li>
+      <li>Renseigne tes horaires dans l'app Planning</li>
+      <li>Prépare tes courses et ton premier batch du week-end (onglet Nutrition)</li></ol></div></div>`;
+    $("#t-auj").innerHTML = head + `<div class="block"><h2>Aperçu de mercredi</h2></div>` + sessionHTML(lundi);
+    return;
+  }
+  const s = info.s;
+  head = `<div class="hero" style="--c:${COL[s.type]}"><div class="date">${fmtDate(d)}</div>
+    <h1>${s.titre}</h1><div class="sub">${s.sub}</div>
+    <span class="bloc">Bloc ${BLOCS[info.b].nom.toLowerCase()}, ${BLOCS[info.b].reserve}</span></div>`;
+  const log = DB.logs[iso(d)];
+  const done = log && log.fait;
+  $("#t-auj").innerHTML = head + sessionHTML(info) +
+    `<div class="block"><button class="btn main" id="goLog">${done?"Séance notée, modifier":"Noter ma séance"}</button></div>`;
+  $("#goLog").onclick = ()=>{ suiviDate = iso(d); show("suivi"); };
+}
+
+/* ---------- Semaine ---------- */
+let viewW = null;
+function renderWeek(){
+  const today = strip(new Date());
+  if(viewW===null) viewW = Math.max(1, weekOf(today));
+  const cw = cycleWeek(viewW), b = blocIdx(cw);
+  $("#semTitle").textContent = `Semaine ${cw}, ${BLOCS[b].nom.toLowerCase()}`;
+  const monday = new Date(START.getTime() + (viewW-1)*7*DAY);
+  let h="";
+  for(let i=0;i<7;i++){
+    const d = new Date(monday.getTime()+i*DAY);
+    const s = sessionFor(d).s;
+    const isT = iso(d)===iso(today);
+    const f = DB.logs[iso(d)]?.fait ? " ✓" : "";
+    h += `<button class="day${isT?" today":""}" data-d="${iso(d)}"><span class="d">${JOURS[i].slice(0,3)}<br><small style="font-size:14px">${d.getDate()}/${d.getMonth()+1}</small></span>
+      <span class="t"><i class="dot" style="--c:${COL[s.type]}"></i>${s.titre}${f}<span>${s.sub}</span></span></button>`;
+  }
+  $("#weekList").innerHTML = h;
+  $("#dayDetail").innerHTML = "";
+  document.querySelectorAll(".day").forEach(el=>el.onclick=()=>{
+    const [y,m,dd] = el.dataset.d.split("-").map(Number);
+    const info = sessionFor(new Date(y,m-1,dd));
+    $("#dayDetail").innerHTML = `<div class="block"><h2>${JOURS[dow(new Date(y,m-1,dd))]} : ${info.s.titre}</h2></div>` + sessionHTML(info);
+    $("#dayDetail").scrollIntoView({behavior:"smooth",block:"start"});
+  });
+}
+$("#prevW").onclick=()=>{ if(viewW>1){viewW--;renderWeek();} };
+$("#nextW").onclick=()=>{ viewW++; renderWeek(); };
+
+/* ---------- Programme ---------- */
+function renderProg(){
+  const cw = cycleWeek(weekOf(new Date()));
+  const cur = cw ? blocIdx(cw) : -1;
+  const lp = prochainLundi();
+  let h = `<div class="block"><h2>Démarrage</h2><div class="panel">
+    <p style="margin-top:0">Le cycle de 12 semaines démarre ${fmtDate(START)}.</p>
+    <p class="muted small">Si tu as décroché plusieurs semaines, ne reprends pas en cours de route : relance le cycle depuis la semaine 1. Ton suivi déjà noté est conservé.</p>
+    <button class="btn main" id="restart">Recommencer ${iso(lp)===iso(START)?"":"lundi "+fmtCourt(lp)}</button></div></div>
+  <div class="block"><h2>Les 12 semaines</h2><div class="timeline">`;
+  BLOCS.forEach((b,i)=>{
+    h += `<div class="phase${i===cur?" cur":""}"><span class="num">${i+1}</span><div><h3>${b.nom}${i===cur?" (en cours)":""}</h3>
+      <p><b>${b.sem}</b> : ${blocDates(b)}<br>Effort : ${b.reserve}</p><p>${b.txt}</p></div></div>`;
+  });
+  h += `</div></div>
+  <div class="block"><h2>La semaine type</h2><div class="panel"><table>
+    ${SEMAINE_TYPE.map((k,i)=>`<tr><td><i class="dot" style="--c:${COL[S[k].type]}"></i>${JOURS[i]}</td><td>${S[k].titre} : ${S[k].sub.toLowerCase()}</td></tr>`).join("")}
+  </table><p class="muted small" style="margin-bottom:0">5 séances, 6 possibles à partir du bloc 2. Le lundi reste sans sport à cause de ton cours d'arabe de 19h à 22h30. Pendant les vacances scolaires (zone C), le club n'ouvre que la première semaine, et il est fermé tout l'été : les séances de boxe deviennent alors de la boxe en autonomie à la salle, affichée automatiquement. La salle C du dimanche se fait après ton cours de 10h–11h. Si ton club a d'autres jours de boxe, dis-le moi et on recale.</p></div></div>
+
+  <div class="block"><h2>Pourquoi ce plan</h2><div class="panel"><ul class="principes">
+    <li><b>Chaque muscle travaillé 2 fois par semaine</b>, entre 10 et 20 séries hebdomadaires : c'est la fourchette où les études montrent le meilleur gain musculaire pour la fatigue engendrée.</li>
+    <li><b>Double progression</b> : quand tu atteins le haut de la fourchette de reps sur toutes les séries, tu montes de 2,5 kg (haut du corps) ou 5 kg (bas du corps).</li>
+    <li><b>Boxe et salle sur des jours séparés</b> pour limiter l'effet d'interférence entre endurance et force. Le cardio léger après la salle, lui, ne gêne pas les gains.</li>
+    <li><b>Un seul fractionné intense par semaine en salle</b> : la boxe fait déjà le gros du travail cardio intense. Le reste est en cardio léger, FC 115–130 (60–70 % de ta FC max estimée à 189).</li>
+    <li><b>Déficit modéré et protéines élevées</b> : tu perds de la graisse en gardant, voire en gagnant, du muscle. Cible réaliste : 0,5 à 1 kg par semaine.</li>
+    <li><b>Décharge en semaine 12</b> : sans elle, la fatigue s'accumule et la progression stagne.</li>
+    <li><b>Sommeil 7 h minimum</b> : c'est le premier levier de récupération, avant tout complément.</li>
+    <li><b>Protocole épaule avant chaque séance</b>, sans exception, même sans gêne.</li>
+  </ul></div></div>
+
+  <div class="block"><h2>Détail des séances</h2>
+    ${["A","B","C"].map(k=>`<details><summary><i class="dot" style="--c:${COL.salle}"></i>${S[k].titre} : ${S[k].sub.toLowerCase()}</summary><div class="in">
+      ${S[k].exos.map(e=>`<div class="exo"><span class="n">${e.n}</span><span class="p small" style="font-size:15px">${e.p.join(" / ")}</span></div>`).join("")}
+      <p class="muted small">Colonnes : bloc 1 / bloc 2 / bloc 3 / décharge.</p></div></details>`).join("")}
+  </div>`;
+  $("#t-prog").innerHTML = h;
+  const rb = $("#restart");
+  if(iso(lp)===iso(START)){ rb.textContent="Démarrage déjà fixé à ce lundi"; rb.disabled=true; }
+  rb.onclick = ()=>{ START = lp; DB.start = iso(lp); save(); viewW = null; renderProg(); toast("Programme relancé, semaine 1 : "+fmtDate(lp)); };
+}
+
+/* ---------- Suivi ---------- */
+let suiviDate = iso(new Date());
+function renderSuivi(){
+  const [y,m,dd] = suiviDate.split("-").map(Number);
+  const d = new Date(y,m-1,dd);
+  const info = sessionFor(d);
+  const L = DB.logs[suiviDate] || {};
+  const s = info.s;
+  let h = `<div class="block"><h2>Suivi</h2><div class="panel">
+    <div class="row"><label class="f">Date<input type="date" id="sDate" value="${suiviDate}"></label>
+    <label class="f">Séance prévue<input value="${esc(s.titre)}" disabled></label></div>
+    <div class="row" style="margin-top:10px">
+      <label class="f">Poids à jeun (kg)<input type="number" step="0.1" inputmode="decimal" data-k="poids" value="${esc(L.poids)}"></label>
+      <label class="f">Sommeil (h)<input type="number" step="0.5" inputmode="decimal" data-k="sommeil" value="${esc(L.sommeil)}"></label>
+      <label class="f">Énergie (1 à 5)<select data-k="energie">${["","1","2","3","4","5"].map(v=>`<option${L.energie==v?" selected":""}>${v}</option>`).join("")}</select></label>
+      <label class="f">Eau (L)<input type="number" step="0.25" inputmode="decimal" data-k="eau" value="${esc(L.eau)}"></label>
+    </div>
+    <label class="f" style="margin-top:10px"><span><input type="checkbox" data-k="fait" ${L.fait?"checked":""}> Séance faite</span></label>
+    <label class="f" style="margin-top:6px"><span><input type="checkbox" data-k="complements" ${L.complements?"checked":""}> Compléments pris</span></label>
+  </div></div>`;
+  if(s.type==="salle"){
+    h += `<div class="block"><h2>Charges</h2><div class="panel">
+      <div class="log-exo log-head"><span>Exercice (prévu)</span><span>Charge kg</span><span>Reps</span></div>
+      ${s.exos.map((e,i)=>`<div class="log-exo"><span class="n">${e.n}<br><span class="muted small">${e.p[info.b]}${last(info.key,i,suiviDate)}</span></span>
+        <input inputmode="decimal" data-ex="${i}" data-f="kg" value="${esc(L.ex?.[i]?.kg)}" aria-label="Charge ${esc(e.n)}">
+        <input inputmode="text" data-ex="${i}" data-f="reps" value="${esc(L.ex?.[i]?.reps)}" aria-label="Reps ${esc(e.n)}" placeholder="10,10,9"></div>`).join("")}
+    </div></div>`;
+  }
+  h += `<div class="block"><div class="panel">
+    <label class="f">Épaule droite<select data-k="epaule">${["","Aucune gêne","Légère gêne","Douleur : séance adaptée"].map(v=>`<option${L.epaule==v?" selected":""}>${v}</option>`).join("")}</select></label>
+    <label class="f" style="margin-top:10px">Notes<textarea rows="2" data-k="notes">${esc(L.notes)}</textarea></label></div></div>
+  <div class="block"><h2>Poids</h2><div class="panel chart-box" id="chart"></div></div>
+  <div class="block" style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn main" id="exp">Copier le bilan de la semaine</button></div>`;
+  $("#t-suivi").innerHTML = h;
+
+  $("#sDate").onchange = e=>{ if(e.target.value){ suiviDate=e.target.value; renderSuivi(); } };
+  document.querySelectorAll("#t-suivi [data-k]").forEach(el=>{
+    el.addEventListener(el.type==="checkbox"||el.tagName==="SELECT"?"change":"input", ()=>{
+      const o = DB.logs[suiviDate] = DB.logs[suiviDate] || {};
+      o[el.dataset.k] = el.type==="checkbox" ? el.checked : el.value;
+      save(); if(el.dataset.k==="poids") drawChart();
+    });
+  });
+  document.querySelectorAll("#t-suivi [data-ex]").forEach(el=>{
+    el.addEventListener("input", ()=>{
+      const o = DB.logs[suiviDate] = DB.logs[suiviDate] || {};
+      o.ex = o.ex || {}; const i = el.dataset.ex; o.ex[i] = o.ex[i] || {};
+      o.ex[i][el.dataset.f] = el.value; o.key = info.key; save();
+    });
+  });
+  $("#exp").onclick = exportWeek;
+  drawChart();
+}
+function last(key, i, before){
+  const dates = Object.keys(DB.logs).filter(k=>k<before && DB.logs[k].key===key && DB.logs[k].ex?.[i]?.kg).sort();
+  if(!dates.length) return "";
+  const e = DB.logs[dates[dates.length-1]].ex[i];
+  return `, dernière fois ${esc(e.kg)} kg${e.reps?" × "+esc(e.reps):""}`;
+}
+function drawChart(){
+  const pts = Object.keys(DB.logs).filter(k=>parseFloat(DB.logs[k].poids)).sort().map(k=>({d:k,v:parseFloat(DB.logs[k].poids)}));
+  const box = $("#chart"); if(!box) return;
+  if(pts.length<2){ box.innerHTML = `<p class="muted" style="margin:0">Note ton poids à jeun au moins deux matins pour voir la courbe. Regarde la tendance sur la semaine, pas le chiffre du jour.</p>`; return; }
+  const W=Math.max(320,pts.length*28), H=170, p=30;
+  const vs=pts.map(x=>x.v), mn=Math.floor(Math.min(...vs)-1), mx=Math.ceil(Math.max(...vs)+1);
+  const X=i=>p+i*(W-2*p)/(pts.length-1), Y=v=>H-p-(v-mn)*(H-2*p)/(mx-mn);
+  const path=pts.map((x,i)=>(i?"L":"M")+X(i).toFixed(1)+" "+Y(x.v).toFixed(1)).join(" ");
+  box.innerHTML = `<svg width="${W}" height="${H}" role="img" aria-label="Courbe de poids">
+    <text x="2" y="${Y(mx)+4}">${mx}</text><text x="2" y="${Y(mn)+4}">${mn}</text>
+    <path d="${path}" fill="none" stroke="var(--gold)" stroke-width="2.5" stroke-linejoin="round"/>
+    ${pts.map((x,i)=>`<circle cx="${X(i)}" cy="${Y(x.v)}" r="3.5" fill="var(--gold)"/>`).join("")}
+    <text x="${p}" y="${H-8}">${pts[0].d.slice(5).split("-").reverse().join("/")}</text>
+    <text x="${W-p-30}" y="${H-8}">${pts[pts.length-1].d.slice(5).split("-").reverse().join("/")}</text></svg>
+    <p class="muted small" style="margin:6px 0 0">Départ ${pts[0].v} kg, dernier ${pts[pts.length-1].v} kg (${(pts[pts.length-1].v-pts[0].v).toFixed(1)} kg)</p>`;
+}
+function exportWeek(){
+  const [y,m,dd] = suiviDate.split("-").map(Number);
+  const d = new Date(y,m-1,dd);
+  const monday = new Date(d.getTime()-dow(d)*DAY);
+  const info = sessionFor(d);
+  let t = `Bilan semaine ${info.cw || "–"} (${BLOCS[info.b].nom})\n`;
+  for(let i=0;i<7;i++){
+    const di = new Date(monday.getTime()+i*DAY), k = iso(di), L = DB.logs[k]||{}, s = S[SEMAINE_TYPE[i]];
+    t += `\n${JOURS[i]} ${di.getDate()}/${di.getMonth()+1} : ${s.titre} ${L.fait?"✅":"❌"}`;
+    if(L.poids) t += ` | ${L.poids} kg`;
+    if(L.sommeil) t += ` | sommeil ${L.sommeil} h`;
+    if(L.energie) t += ` | énergie ${L.energie}/5`;
+    if(L.epaule) t += ` | épaule : ${L.epaule}`;
+    if(L.ex && s.exos){ Object.keys(L.ex).forEach(j=>{ const e=L.ex[j]; if(e.kg||e.reps) t += `\n   ${s.exos[j].n} : ${e.kg||"?"} kg × ${e.reps||"?"}`; }); }
+    if(L.notes) t += `\n   Note : ${L.notes}`;
+  }
+  const done = ()=>toast("Bilan copié, colle-le dans WhatsApp");
+  if(navigator.clipboard) navigator.clipboard.writeText(t).then(done).catch(()=>fallback(t,done)); else fallback(t,done);
+}
+function fallback(t,cb){ const a=document.createElement("textarea"); a.value=t; document.body.appendChild(a); a.select(); try{document.execCommand("copy");cb();}catch(e){toast("Copie impossible");} a.remove(); }
+
+/* ---------- Nutrition ---------- */
+const NUT = {
+  entr:{nom:"Jour d'entraînement", kcal:"2 500", p:"190 g", g:"260 g", l:"75 g",
+    info:"Salle ou boxe. Glucides plus hauts pour avoir de l'énergie et bien récupérer."},
+  repos:{nom:"Jour de repos", kcal:"2 200", p:"190 g", g:"190 g", l:"75 g",
+    info:"Lundi et samedi. Mêmes protéines, moins de féculents."}
+};
+const REPAS = [
+  {nom:"Petit-déjeuner", h:"7h", prot:"≈ 45 g", opts:[
+    "3 œufs + 60 g de flocons d'avoine + 200 g de skyr + 1 fruit",
+    "250 g de fromage blanc 0 % + 60 g d'avoine + 30 g de whey mélangée dedans + 1 fruit",
+    "80 g de pain complet + 3 œufs brouillés + 2 tranches de blanc de dinde + 150 g de skyr + 1 fruit"],
+   repos:"Identique."},
+  {nom:"Déjeuner", h:"12h15", prot:"≈ 45 g", opts:[
+    "180 g de poulet (poids cru) + 100 g de riz cru + légumes à volonté + 1 c. à soupe d'huile d'olive",
+    "180 g de bœuf haché 5 % + 100 g de pâtes complètes crues + légumes + sauce tomate",
+    "200 g de poisson blanc ou 2 boîtes de thon au naturel + 400 g de pommes de terre + légumes + huile d'olive",
+    "150 g de saumon + 100 g de riz + légumes (pas d'huile en plus, le saumon en apporte)"],
+   repos:"Féculent réduit à 60 g cru (ou 200 g de pommes de terre)."},
+  {nom:"Collation", h:"16h30–17h", prot:"≈ 25 g", opts:[
+    "250 g de skyr ou fromage blanc + 1 banane + 20 g d'amandes",
+    "2 œufs durs + 1 fruit + 20 g d'amandes",
+    "30 g de whey dans de l'eau + 1 banane + 20 g d'amandes"],
+   repos:"Identique, et ajoute 30 g de whey : sans séance, c'est elle qui complète tes protéines du jour."},
+  {nom:"Après la séance", h:"dans les 2 h", prot:"≈ 25 g", opts:["30 g de whey dans de l'eau ou du lait demi-écrémé"],
+   repos:"Pas de séance : la whey passe à la collation."},
+  {nom:"Dîner", h:"après la séance", prot:"≈ 40 g", opts:[
+    "160 g de poulet, dinde ou poisson + 90 g de riz, quinoa ou semoule crue + légumes + 1 c. à café d'huile d'olive",
+    "Omelette de 4 œufs + 300 g de pommes de terre + salade + 150 g de skyr en dessert",
+    "Tajine poulet-légumes (160 g de poulet) + 100 g de pain complet"],
+   repos:"Féculent ramené à 60 g cru (ou 200 g de pommes de terre, 60 g de pain). Le lundi, dîner vers 18h15 avant ton cours, et 150 g de skyr en rentrant si tu as faim."}
+];
+let nutType = null;
+function renderNutri(){
+  if(!nutType){ const t = sessionFor(new Date()).s.type; nutType = (t==="salle"||t==="boxe") ? "entr" : "repos"; }
+  const N = NUT[nutType];
+  $("#t-nutri").innerHTML = `
+  <div class="block"><h2>Programme alimentaire</h2>
+    <div style="display:flex;gap:8px;margin-bottom:12px">
+      ${Object.keys(NUT).map(k=>`<button class="btn${k===nutType?" main":""}" data-nt="${k}">${NUT[k].nom}</button>`).join("")}
+    </div>
+    <div class="macros"><div><b>${N.kcal}</b><span>kcal</span></div><div><b>${N.p}</b><span>protéines</span></div><div><b>${N.g}</b><span>glucides</span></div><div><b>${N.l}</b><span>lipides</span></div></div>
+    <p class="muted small">${N.info} Sur la semaine, ça fait une moyenne d'environ 2 400 kcal, soit un déficit modéré pour perdre 0,5 à 1 kg par semaine sans perdre de muscle.</p></div>
+
+  <div class="block"><h2>Repas par repas</h2><p class="muted small" style="margin-top:-4px">Choisis une option par repas, elles sont interchangeables. Les quantités de viande et de féculents sont en poids cru.</p>
+    ${REPAS.map(r=>`<details${r.nom==="Petit-déjeuner"?" open":""}><summary>${r.nom} <span class="muted small">(${r.h}, protéines ${r.prot})</span></summary><div class="in">
+      ${r.opts.map(o=>`<div class="exo"><span class="n" style="font-weight:400">${o}</span></div>`).join("")}
+      ${nutType==="repos"?`<div class="finisher" style="--c:var(--actif)">Jour de repos : ${r.repos}</div>`:""}
+    </div></details>`).join("")}
+  </div>
+
+  <div class="block"><h2>Compléments : ce qui est utile ou non</h2><div class="panel"><table>
+    <tr><td>Créatine Creapure</td><td><b>Utile.</b> Le complément le mieux étudié pour la force. 3 à 5 g par jour, tous les jours, même au repos, à n'importe quelle heure. Pas de phase de charge nécessaire. Pas besoin de boire plus que ton repère habituel. Une prise de 1 à 2 kg les premières semaines est de l'eau dans les muscles, pas du gras. Sans risque démontré chez une personne en bonne santé. Si tu as un problème rénal connu, demande d'abord à ton médecin. Lors d'une prise de sang, signale que tu en prends : elle peut faire monter la créatinine sans que tes reins aillent mal.</td></tr>
+    <tr><td>Whey isolate</td><td><b>Pratique, pas obligatoire.</b> C'est simplement des protéines en poudre. 30 g par prise, une fois par jour : après la séance les jours d'entraînement, à la collation les jours de repos. Inutile d'en prendre plus si tes repas sont respectés.</td></tr>
+    <tr><td>Collagène</td><td><b>Optionnel, mais pertinent pour ton épaule.</b> Une étude a montré qu'une dose prise avant l'effort augmente la fabrication de collagène, ce qui pourrait aider tendons et ligaments. Les preuves restent limitées. 15 g environ 1 h avant la salle ou la boxe, avec un peu de vitamine C (un kiwi ou une demi-orange suffit). Les jours de repos, n'importe quand. Il ne compte pas dans tes 190 g de protéines : il n'aide pas à construire du muscle.</td></tr>
+    <tr><td>Vitamine D</td><td><b>À vérifier.</b> En France, beaucoup de gens en manquent de novembre à mars. Demande un dosage à ton médecin lors d'une prise de sang avant d'en prendre.</td></tr>
+    <tr><td>Titagen</td><td><b>Non vérifié.</b> Je n'ai pas pu confirmer sa composition. Envoie-moi une photo de l'étiquette (ingrédients et doses). En attendant, suis la dose indiquée sur la boîte et ne la dépasse pas. Si ça contient de la caféine ou des stimulants, ne le prends pas le soir.</td></tr>
+  </table></div></div>
+
+  <div class="block"><h2>Liste de courses pour la semaine</h2><div class="panel"><table>
+    <tr><td>Protéines</td><td>1,2 kg de poulet ou dinde, 500 g de bœuf haché 5 %, 400 g de poisson blanc, 2 pavés de saumon, 30 œufs, 2 boîtes de thon, blanc de dinde</td></tr>
+    <tr><td>Laitiers</td><td>3 kg de skyr ou fromage blanc 0 %, 1 L de lait demi-écrémé</td></tr>
+    <tr><td>Féculents</td><td>500 g de flocons d'avoine, 1,2 kg de riz, 500 g de pâtes complètes, 1,5 kg de pommes de terre, pain complet, semoule ou quinoa</td></tr>
+    <tr><td>Légumes et fruits</td><td>Légumes surgelés (pratique en semaine), salade, tomates, courgettes, 7 bananes, pommes ou clémentines</td></tr>
+    <tr><td>Divers</td><td>150 g d'amandes, huile d'olive, épices (cumin, paprika, ras el hanout), sauce tomate</td></tr>
+  </table></div></div>
+
+  <div class="block"><h2>Organisation</h2><div class="panel"><ul class="principes">
+    <li><b>Samedi, 1 h de préparation</b> : cuire le riz, le poulet et les légumes pour 3 jours. Le reste se cuisine en 15 min.</li>
+    <li><b>Les jours de boxe ou de salle le soir</b>, ne saute pas la collation de 17 h : c'est elle qui te donne l'énergie à l'entraînement.</li>
+    <li><b>Eau</b> : environ 2,5 à 3 L de boissons par jour (ton alimentation apporte le reste), plus 0,5 à 1 L par heure de boxe ou de salle, par petites gorgées. Le meilleur repère : des urines jaune clair. Ne dépasse pas environ 1 L par heure : trop boire est aussi dangereux.</li>
+    <li><b>Un repas libre par semaine</b> est prévu (par exemple le samedi soir), sans le compter. Garde juste une portion de protéines dedans.</li>
+  </ul></div></div>
+
+  <div class="block"><h2>Quand arrêter et consulter</h2><div class="panel"><ul class="principes">
+    <li><b>Arrête la séance et consulte rapidement</b> : douleur ou serrement dans la poitrine, essoufflement anormal, palpitations, vertige ou malaise à l'effort.</li>
+    <li><b>Arrête l'exercice</b> : douleur vive à l'épaule ou sensation qu'elle se déboîte, douleur qui irradie dans le bras, fourmillements. Si ça persiste plus de quelques jours, va voir un médecin ou un kiné.</li>
+    <li><b>Consulte en urgence</b> : urines très foncées (couleur thé ou coca) avec des douleurs musculaires intenses après une grosse séance.</li>
+    <li><b>Parle à ton médecin</b> si tu prends un traitement, ou si tu as un problème de reins, de cœur ou de tension, avant de prendre des compléments.</li>
+  </ul></div></div>
+
+  <div class="block"><h2>Comment ajuster</h2><div class="panel"><ul class="principes">
+    <li>Pèse-toi chaque matin à jeun et regarde la <b>moyenne de la semaine</b> dans Suivi.</li>
+    <li>Si la moyenne ne baisse pas pendant 2 semaines : retire 150 kcal, en commençant par le féculent du dîner les jours de repos.</li>
+    <li>Si tu perds plus de 1 kg par semaine sur 3 semaines, ou que tes charges baissent : rajoute 150 kcal.</li>
+    <li>Pendant le ramadan ou en séjour au Maroc, dis-le moi et on adapte les horaires et les apports.</li>
+  </ul></div></div>`;
+  document.querySelectorAll("[data-nt]").forEach(b=>b.onclick=()=>{ nutType=b.dataset.nt; renderNutri(); });
+}
+
+/* ---------- Onglets ---------- */
+function show(t){
+  document.querySelectorAll("nav.tabs button").forEach(b=>b.setAttribute("aria-selected", b.dataset.t===t));
+  document.querySelectorAll("section.tab").forEach(s=>s.classList.toggle("on", s.id==="t-"+t));
+  ({auj:renderToday, sem:renderWeek, prog:renderProg, suivi:renderSuivi, nutri:renderNutri})[t]();
+  window.scrollTo(0,0);
+}
+document.querySelectorAll("nav.tabs button").forEach(b=>b.onclick=()=>show(b.dataset.t));
+renderToday();
+</script>
+<script>if("serviceWorker" in navigator){addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));}</script>
+</body>
+</html>
