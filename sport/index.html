@@ -381,7 +381,7 @@ function renderProg(){
 
   <div class="block"><h2>Détail des séances</h2>
     ${["A","B","C"].map(k=>`<details><summary><i class="dot" style="--c:${COL.salle}"></i>${S[k].titre} : ${S[k].sub.toLowerCase()}</summary><div class="in">
-      ${S[k].exos.map(e=>`<div class="exo"><span class="n">${e.n}</span><span class="p small" style="font-size:15px">${e.p.join(" / ")}</span></div>`).join("")}
+      ${S[k].exos.map(e=>`<div class="exo"><span class="n">${e.n}</span><span class="p small" style="font-size:15px">${e.p.join(" / ")}</span><span class="note"><a href="${yt(e.n)}" target="_blank" rel="noopener">Voir la technique en vidéo</a></span></div>`).join("")}
       <p class="muted small">Colonnes : bloc 1 / bloc 2 / bloc 3 / décharge.</p></div></details>`).join("")}
   </div>`;
   $("#t-prog").innerHTML = h;
@@ -495,6 +495,7 @@ const NUT = {
 };
 const REPAS = [
   {nom:"Petit-déjeuner", h:"7h", prot:"≈ 45 g", opts:[
+    "3 œufs + 200 g de fromage blanc 0 % avec des morceaux de fruits + 60 g de flocons d'avoine ou 2 tranches de pain complet (≈ 45 g de protéines)",
     "3 œufs + 60 g de flocons d'avoine + 200 g de skyr + 1 fruit",
     "250 g de fromage blanc 0 % + 60 g d'avoine + 30 g de whey mélangée dedans + 1 fruit",
     "80 g de pain complet + 3 œufs brouillés + 2 tranches de blanc de dinde + 150 g de skyr + 1 fruit"],
@@ -536,6 +537,14 @@ function renderNutri(){
       ${nutType==="repos"?`<div class="finisher" style="--c:var(--actif)">Jour de repos : ${r.repos}</div>`:""}
     </div></details>`).join("")}
   </div>
+
+  <div class="block"><h2>Rythme des compléments</h2><div class="panel"><table>
+    <tr><td>Créatine</td><td><b>3 g</b> (une dose de ta Creapure), <b>tous les jours</b>, au petit-déjeuner. L'heure n'a pas d'importance, c'est la régularité qui compte.</td></tr>
+    <tr><td>Collagène</td><td><b>15 g + un peu de vitamine C</b> (kiwi ou demi-orange).<br>Boxe (mar, jeu) : vers <b>17h</b>, avec la collation.<br>Salle en semaine (mer, ven) : vers <b>17h30</b>.<br>Salle du dimanche : vers <b>10h</b>, avant ton cours.<br>Repos (lun, sam) : au petit-déjeuner.</td></tr>
+    <tr><td>Whey</td><td><b>30 g, une fois par jour.</b><br>Boxe : <b>en rentrant vers 21h</b>.<br>Salle : <b>juste après la séance</b>.<br>Repos : à la <b>collation de 16h30</b>.</td></tr>
+    <tr><td>Titagen</td><td>Dose indiquée sur la boîte, sans la dépasser, en attendant qu'on vérifie l'étiquette. Pas le soir s'il contient de la caféine.</td></tr>
+    <tr><td>Vitamine D</td><td>Seulement après un dosage par ton médecin.</td></tr>
+  </table><p class="muted small" style="margin-bottom:0">Coche « Compléments pris » chaque jour dans l'onglet Suivi.</p></div></div>
 
   <div class="block"><h2>Compléments : ce qui est utile ou non</h2><div class="panel"><table>
     <tr><td>Créatine Creapure</td><td><b>Utile.</b> Le complément le mieux étudié pour la force. 3 à 5 g par jour, tous les jours, même au repos, à n'importe quelle heure. Pas de phase de charge nécessaire. Pas besoin de boire plus que ton repère habituel. Une prise de 1 à 2 kg les premières semaines est de l'eau dans les muscles, pas du gras. Sans risque démontré chez une personne en bonne santé. Si tu as un problème rénal connu, demande d'abord à ton médecin. Lors d'une prise de sang, signale que tu en prends : elle peut faire monter la créatinine sans que tes reins aillent mal.</td></tr>
